@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether | Pure Air Weather</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Dynamic Background System */
+        .city-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            transition: background-image 1.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(to bottom, 
+                rgba(0, 0, 0, 0.3) 0%,
+                rgba(0, 0, 0, 0.15) 25%,
+                rgba(0, 0, 0, 0.05) 50%,
+                transparent 100%);
+        }
+        
+        .day-mode {
+            background: linear-gradient(to bottom, 
+                rgba(255, 255, 255, 0.8) 0%,
+                rgba(255, 255, 255, 0.4) 50%,
+                rgba(255, 255, 255, 0.2) 100%);
+        }
+        
+        .night-mode {
+            background: linear-gradient(to bottom, 
+                rgba(0, 0, 0, 0.7) 0%,
+                rgba(0, 0, 0, 0.4) 50%,
+                rgba(0, 0, 0, 0.2) 100%);
+        }
+        
+        /* City-specific backgrounds with landmarks */
+        .new-york-day {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1)), 
+                              url('https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .new-york-night {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3)), 
+                              url('https://images.unsplash.com/photo-1546436836-07bfe9ee8b4d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .london-day {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1)), 
+                              url('https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .london-night {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3)), 
+                              url('https://images.unsplash.com/photo-1520986606214-8b456906c813?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .tokyo-day {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1)), 
+                              url('https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .tokyo-night {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3)), 
+                              url('https://images.unsplash.com/photo-1549693578-d683be217e58?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .paris-day {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1)), 
+                              url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .paris-night {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3)), 
+                              url('https://images.unsplash.com/photo-1431274172761-fca41d930114?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .sydney-day {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1)), 
+                              url('https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .sydney-night {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3)), 
+                              url('https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .chicago-day {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1)), 
+                              url('https://images.unsplash.com/photo-1513642624250-003b1013d5e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .chicago-night {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3)), 
+                              url('https://images.unsplash.com/photo-1474314170901-609f7b6b6c67?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .los-angeles-day {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1)), 
+                              url('https://images.unsplash.com/photo-1515896769750-31548aa180ed?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .los-angeles-night {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3)), 
+                              url('https://images.unsplash.com/photo-1542060748-3950eaa1a0f3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .default-day {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1)), 
+                              url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        .default-night {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.4)), 
+                              url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        
+        /* Enhanced Ethereal Animations */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            33% { transform: translateY(-4px) translateX(3px); }
+            66% { transform: translateY(3px) translateX(-3px); }
+        }
+        
+        @keyframes softPulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.05); }
+        }
+        
+        @keyframes sunGlow {
+            0%, 100% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Enhanced Cards with Glass Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .night-glass {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .night-glass:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Weather Elements */
+        .weather-icon-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+        }
+        
+        .weather-icon-backdrop {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 70%);
+            border-radius: 50%;
+            animation: softPulse 5s infinite ease-in-out;
+        }
+        
+        /* City Badge */
+        .city-badge {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .day-badge {
+            background: rgba(255, 255, 255, 0.8);
+            color: #2c3e50;
+        }
+        
+        /* Loading Animation */
+        .air-loader {
+            width: 70px;
+            height: 70px;
+            position: relative;
+        }
+        
+        .air-loader::before,
+        .air-loader::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top-color: rgba(255, 255, 255, 0.8);
+            animation: spin 1.2s linear infinite;
+        }
+        
+        .air-loader::before {
+            width: 70px;
+            height: 70px;
+        }
+        
+        .air-loader::after {
+            width: 50px;
+            height: 50px;
+            top: 10px;
+            left: 10px;
+            animation-direction: reverse;
+            animation-duration: 1.8s;
+            border-top-color: rgba(200, 230, 255, 0.6);
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Text Styles */
+        .text-day {
+            color: #1a202c;
+        }
+        
+        .text-night {
+            color: #f7fafc;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 640px) {
+            .mobile-padding {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            
+            .city-badge {
+                bottom: 20px;
+                right: 20px;
+                font-size: 12px;
+                padding: 8px 16px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800 overflow-x-hidden relative">
+    <!-- Dynamic City Background -->
+    <div id="cityBackground" class="city-background default-day"></div>
+    <div id="backgroundOverlay" class="background-overlay day-mode"></div>
+    
+    <!-- City Badge -->
+    <div id="cityBadge" class="city-badge day-badge z-10">
+        <i class="fas fa-landmark mr-2"></i>
+        <span id="cityLandmark">Statue of Liberty</span>
+    </div>
+    
+    <!-- Main App Container -->
+    <div class="relative z-10 max-w-2xl mx-auto min-h-screen p-6 flex flex-col mobile-padding">
+        <!-- Header -->
+        <header class="pt-8 mb-8">
+            <div class="flex justify-between items-center">
+                <div class="glass-card rounded-2xl px-6 py-5">
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-white/30 to-white/10 flex items-center justify-center shadow-lg backdrop-blur-sm">
+                                <i class="fas fa-location-arrow text-white text-xl"></i>
+                            </div>
+                            <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-gradient-to-br from-blue-300 to-cyan-300 rounded-full animate-soft-pulse"></div>
+                        </div>
+                        <div>
+                            <h1 id="location" class="text-2xl font-light text-day">New York</h1>
+                            <p id="currentDate" class="text-day/80 text-sm">Monday, June 12 • <span id="currentTime" class="font-medium text-blue-300">12:45 PM</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button id="themeToggle" class="glass-card w-12 h-12 rounded-2xl flex items-center justify-center hover:bg-white/20 transition-all duration-300">
+                        <i class="fas fa-moon text-white text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Search Bar -->
+        <div class="mb-10">
+            <div class="relative">
+                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-white/5 rounded-2xl blur-lg"></div>
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        id="cityInput" 
+                        placeholder="Search for a city..." 
+                        class="w-full glass-card rounded-2xl py-5 px-6 pr-14 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/30 text-lg transition-all duration-300 backdrop-blur-lg"
+                        value="New York"
+                    >
+                    <button id="searchBtn" class="absolute right-5 top-1/2 transform -translate-y-1/2 text-white hover:text-blue-200 transition-colors duration-300 p-2 rounded-full hover:bg-white/10">
+                        <i class="fas fa-search text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="errorMessage" class="text-red-300 text-sm mt-3 ml-3 hidden">
+                <i class="fas fa-exclamation-circle mr-2"></i> <span id="errorText">City not found</span>
+            </div>
+        </div>
+        
+        <!-- Main Weather Display -->
+        <main class="flex-grow">
+            <!-- Hero Weather Section -->
+            <div class="glass-card rounded-3xl p-8 mb-10 text-center animate__animated animate__fadeIn">
+                <div class="mb-6">
+                    <div id="temperatureContainer" class="cursor-pointer">
+                        <div class="text-8xl font-light text-day soft-shadow">
+                            <span id="temperature">72</span><span id="tempUnit" class="text-6xl">°F</span>
+                        </div>
+                        <div class="text-day/70 text-sm mt-3">Tap to toggle °C/°F</div>
+                    </div>
+                </div>
+                
+                <div id="weatherCondition" class="text-2xl font-normal text-day mb-2">Partly Cloudy</div>
+                <div class="text-day/70 mb-8">Feels like <span id="feelsLikeText" class="font-medium text-blue-300">74°F</span></div>
+                
+                <!-- Weather Icon -->
+                <div class="flex justify-center mb-6">
+                    <div class="weather-icon-container">
+                        <div class="weather-icon-backdrop"></div>
+                        <div class="relative w-40 h-40 flex items-center justify-center">
+                            <i id="weatherIcon" class="fas fa-cloud-sun text-8xl text-white animate-gentle"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Air Quality Indicator -->
+                <div class="mt-6">
+                    <div class="inline-flex items-center space-x-2 glass-card rounded-full px-5 py-3">
+                        <div class="w-4 h-4 bg-gradient-to-br from-green-400 to-teal-400 rounded-full animate-soft-pulse"></div>
+                        <span class="text-white text-sm">Air Quality: <span class="font-medium text-green-300">Good</span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Weather Details Grid -->
+            <div class="mb-10">
+                <h2 class="text-xl font-light text-day mb-6 flex items-center">
+                    <i class="fas fa-wind mr-3 text-blue-300"></i> Weather Details
+                </h2>
+                <div class="grid grid-cols-2 gap-5">
+                    <!-- Feels Like -->
+                    <div class="glass-card rounded-2xl p-5 hover:transform hover:-translate-y-1 transition-all duration-300">
+                        <div class="flex items-center mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center mr-3 shadow-sm">
+                                <i class="fas fa-thermometer-half text-white"></i>
+                            </div>
+                            <h3 class="font-normal text-day">Feels Like</h3>
+                        </div>
+                        <p id="feelsLike" class="text-3xl font-light text-day">74<span class="text-lg">°F</span></p>
+                    </div>
+                    
+                    <!-- Humidity -->
+                    <div class="glass-card rounded-2xl p-5 hover:transform hover:-translate-y-1 transition-all duration-300">
+                        <div class="flex items-center mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center mr-3 shadow-sm">
+                                <i class="fas fa-tint text-white"></i>
+                            </div>
+                            <h3 class="font-normal text-day">Humidity</h3>
+                        </div>
+                        <p id="humidity" class="text-3xl font-light text-day">65%</p>
+                    </div>
+                    
+                    <!-- Wind -->
+                    <div class="glass-card rounded-2xl p-5 hover:transform hover:-translate-y-1 transition-all duration-300">
+                        <div class="flex items-center mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center mr-3 shadow-sm">
+                                <i class="fas fa-wind text-white"></i>
+                            </div>
+                            <h3 class="font-normal text-day">Wind</h3>
+                        </div>
+                        <p id="windSpeed" class="text-3xl font-light text-day">8 <span class="text-lg font-normal text-day/70">mph</span></p>
+                    </div>
+                    
+                    <!-- Pressure -->
+                    <div class="glass-card rounded-2xl p-5 hover:transform hover:-translate-y-1 transition-all duration-300">
+                        <div class="flex items-center mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center mr-3 shadow-sm">
+                                <i class="fas fa-tachometer-alt text-white"></i>
+                            </div>
+                            <h3 class="font-normal text-day">Pressure</h3>
+                        </div>
+                        <p id="pressure" class="text-3xl font-light text-day">1013 <span class="text-lg font-normal text-day/70">hPa</span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hourly Forecast -->
+            <div class="mb-10">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-light text-day flex items-center">
+                        <i class="fas fa-clock mr-3 text-blue-300"></i> Today's Forecast
+                    </h2>
+                    <div class="text-sm text-day/70 glass-card px-4 py-2 rounded-full">
+                        <i class="fas fa-calendar-day mr-2"></i> 24 Hours
+                    </div>
+                </div>
+                <div id="hourlyForecast" class="flex space-x-5 pb-5 overflow-x-auto">
+                    <!-- Hourly forecast items will be dynamically added here -->
+                </div>
+            </div>
+            
+            <!-- 7-Day Forecast -->
+            <div>
+                <h2 class="text-xl font-light text-day mb-6 flex items-center">
+                    <i class="fas fa-calendar-week mr-3 text-blue-300"></i> 7-Day Forecast
+                </h2>
+                <div id="dailyForecast" class="glass-card rounded-2xl p-6">
+                    <!-- Daily forecast items will be dynamically added here -->
+                </div>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="py-8 mt-12 text-center">
+            <div class="glass-card rounded-2xl p-6">
+                <div class="font-light text-2xl text-day mb-1 bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">AETHER</div>
+                <p class="text-day/70 text-sm mb-4">Pure Air Weather Experience</p>
+                <div class="flex justify-center space-x-6 text-day/60 text-sm">
+                    <div class="flex items-center">
+                        <i class="fas fa-leaf mr-2 text-green-300"></i>
+                        <span>Dynamic Backgrounds</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-cloud mr-2 text-blue-300"></i>
+                        <span>Real-time</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-heart mr-2 text-red-300"></i>
+                        <span>City Landmarks</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center hidden">
+        <div class="air-loader mb-8"></div>
+        <p class="text-white text-lg font-light">Loading cityscape...</p>
+        <div class="mt-4 text-white/60 text-sm">Discovering local landmarks</div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const locationElement = document.getElementById('location');
+        const currentDateElement = document.getElementById('currentDate');
+        const currentTimeElement = document.getElementById('currentTime');
+        const temperatureElement = document.getElementById('temperature');
+        const tempUnitElement = document.getElementById('tempUnit');
+        const weatherConditionElement = document.getElementById('weatherCondition');
+        const weatherIconElement = document.getElementById('weatherIcon');
+        const feelsLikeElement = document.getElementById('feelsLike');
+        const feelsLikeTextElement = document.getElementById('feelsLikeText');
+        const humidityElement = document.getElementById('humidity');
+        const windSpeedElement = document.getElementById('windSpeed');
+        const pressureElement = document.getElementById('pressure');
+        const cityInput = document.getElementById('cityInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const hourlyForecastElement = document.getElementById('hourlyForecast');
+        const dailyForecastElement = document.getElementById('dailyForecast');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const errorMessage = document.getElementById('errorMessage');
+        const themeToggle = document.getElementById('themeToggle');
+        const cityBackground = document.getElementById('cityBackground');
+        const backgroundOverlay = document.getElementById('backgroundOverlay');
+        const cityBadge = document.getElementById('cityBadge');
+        const cityLandmark = document.getElementById('cityLandmark');
+
+        // API Configuration
+        const API_KEY = '8324197ff34f450c909190015261701';
+        const API_BASE_URL = 'https://api.weatherapi.com/v1';
+        
+        // App State - FIXED: Properly initialize variables
+        let isCelsius = false;
+        let isNightMode = false;
+        let currentWeatherData = null;
+        let currentForecastData = null; // Added to store forecast data
+        let currentHour = new Date().getHours();
+        
+        // City Landmark Database
+        const cityLandmarks = {
+            'new york': { day: 'Statue of Liberty', night: 'Times Square' },
+            'new york city': { day: 'Statue of Liberty', night: 'Times Square' },
+            'nyc': { day: 'Statue of Liberty', night: 'Times Square' },
+            'london': { day: 'Big Ben', night: 'London Eye' },
+            'tokyo': { day: 'Tokyo Tower', night: 'Shibuya Crossing' },
+            'paris': { day: 'Eiffel Tower', night: 'Louvre Museum' },
+            'sydney': { day: 'Sydney Opera House', night: 'Harbour Bridge' },
+            'rome': { day: 'Colosseum', night: 'Trevi Fountain' },
+            'dubai': { day: 'Burj Khalifa', night: 'Burj Al Arab' },
+            'singapore': { day: 'Marina Bay Sands', night: 'Gardens by the Bay' },
+            'bangkok': { day: 'Grand Palace', night: 'Wat Arun' },
+            'mumbai': { day: 'Gateway of India', night: 'Marine Drive' },
+            'delhi': { day: 'India Gate', night: 'Qutub Minar' },
+            'beijing': { day: 'Forbidden City', night: 'Summer Palace' },
+            'shanghai': { day: 'The Bund', night: 'Oriental Pearl Tower' },
+            'hong kong': { day: 'Victoria Peak', night: 'Victoria Harbour' },
+            'berlin': { day: 'Brandenburg Gate', night: 'Reichstag Building' },
+            'amsterdam': { day: 'Anne Frank House', night: 'Canal Rings' },
+            'barcelona': { day: 'Sagrada Familia', night: 'Park Güell' },
+            'moscow': { day: 'Red Square', night: 'St. Basil\'s Cathedral' },
+            'cairo': { day: 'Pyramids of Giza', night: 'Nile River' },
+            'istanbul': { day: 'Hagia Sophia', night: 'Blue Mosque' },
+            'rio de janeiro': { day: 'Christ the Redeemer', night: 'Copacabana Beach' },
+            'los angeles': { day: 'Hollywood Sign', night: 'Griffith Observatory' },
+            'la': { day: 'Hollywood Sign', night: 'Griffith Observatory' },
+            'chicago': { day: 'Cloud Gate', night: 'Willis Tower' }
+        };
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            
+            fetchWeatherData('New York');
+            
+            setupEventListeners();
+        });
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            searchBtn.addEventListener('click', () => {
+                const city = cityInput.value.trim();
+                if (city) {
+                    fetchWeatherData(city);
+                }
+            });
+            
+            cityInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const city = cityInput.value.trim();
+                    if (city) {
+                        fetchWeatherData(city);
+                    }
+                }
+            });
+            
+            document.getElementById('temperatureContainer').addEventListener('click', toggleTemperatureUnit);
+            
+            themeToggle.addEventListener('click', toggleDayNightMode);
+        }
+        
+        // Update current date and time
+        function updateDateTime() {
+            const now = new Date();
+            const dayName = now.toLocaleDateString('en-US', { weekday: 'long' });
+            const month = now.toLocaleDateString('en-US', { month: 'long' });
+            const day = now.getDate();
+            const year = now.getFullYear();
+            
+            currentDateElement.textContent = `${dayName}, ${month} ${day}, ${year}`;
+            
+            let hours = now.getHours();
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            
+            currentTimeElement.textContent = `${hours}:${minutes} ${ampm}`;
+            
+            updateTimeBasedBackground(now.getHours());
+        }
+        
+        // Update background based on time of day
+        function updateTimeBasedBackground(hour) {
+            const isDaytime = hour >= 6 && hour < 18;
+            isNightMode = !isDaytime;
+            
+            updateBackgroundTheme(isNightMode);
+            
+            const icon = themeToggle.querySelector('i');
+            icon.className = isNightMode ? 'fas fa-sun text-yellow-300 text-lg' : 'fas fa-moon text-white text-lg';
+        }
+        
+        // Update background theme
+        function updateBackgroundTheme(isNight) {
+            if (isNight) {
+                document.body.classList.add('night-mode');
+                document.body.classList.remove('day-mode');
+                backgroundOverlay.className = 'background-overlay night-mode';
+                cityBadge.classList.remove('day-badge');
+                
+                // Update text colors for night mode
+                document.querySelectorAll('.text-day').forEach(el => {
+                    el.classList.add('text-night');
+                    el.classList.remove('text-day');
+                });
+                
+                // Update cards for night mode
+                document.querySelectorAll('.glass-card').forEach(card => {
+                    card.classList.add('night-glass');
+                });
+            } else {
+                document.body.classList.add('day-mode');
+                document.body.classList.remove('night-mode');
+                backgroundOverlay.className = 'background-overlay day-mode';
+                cityBadge.classList.add('day-badge');
+                
+                // Update text colors for day mode
+                document.querySelectorAll('.text-night').forEach(el => {
+                    el.classList.add('text-day');
+                    el.classList.remove('text-night');
+                });
+                
+                // Update cards for day mode
+                document.querySelectorAll('.glass-card').forEach(card => {
+                    card.classList.remove('night-glass');
+                });
+            }
+        }
+        
+        // Toggle between day and night mode
+        function toggleDayNightMode() {
+            isNightMode = !isNightMode;
+            updateBackgroundTheme(isNightMode);
+            
+            // Update background based on current city and new mode
+            const currentCity = locationElement.textContent.split(',')[0].toLowerCase();
+            updateCityBackground(currentCity, isNightMode);
+        }
+        
+        // Fetch weather data
+        async function fetchWeatherData(city) {
+            loadingOverlay.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/current.json?key=${API_KEY}&q=${encodeURIComponent(city)}&aqi=no`);
+                
+                if (!response.ok) {
+                    throw new Error(`City not found: ${city}`);
+                }
+                
+                const data = await response.json();
+                currentWeatherData = data;
+                
+                updateWeatherUI(data);
+                updateCityBackground(data.location.name, isNightMode);
+                fetchForecastData(city);
+                
+            } catch (error) {
+                console.error('Error fetching weather data:', error);
+                showError('City not found. Please try another location.');
+                
+                useMockWeatherData(city);
+            } finally {
+                setTimeout(() => {
+                    loadingOverlay.classList.add('hidden');
+                }, 1000);
+            }
+        }
+        
+        // Update city background and landmark
+        function updateCityBackground(cityName, isNight) {
+            const cityLower = cityName.toLowerCase().trim();
+            
+            // Remove all existing background classes
+            cityBackground.className = 'city-background';
+            
+            // Determine background class based on city and time
+            let bgClass = 'default-';
+            bgClass += isNight ? 'night' : 'day';
+            
+            // Check for specific city backgrounds
+            if (cityLower.includes('new york') || cityLower === 'nyc') {
+                bgClass = 'new-york-' + (isNight ? 'night' : 'day');
+            } else if (cityLower.includes('london')) {
+                bgClass = 'london-' + (isNight ? 'night' : 'day');
+            } else if (cityLower.includes('tokyo')) {
+                bgClass = 'tokyo-' + (isNight ? 'night' : 'day');
+            } else if (cityLower.includes('paris')) {
+                bgClass = 'paris-' + (isNight ? 'night' : 'day');
+            } else if (cityLower.includes('sydney')) {
+                bgClass = 'sydney-' + (isNight ? 'night' : 'day');
+            } else if (cityLower.includes('chicago')) {
+                bgClass = 'chicago-' + (isNight ? 'night' : 'day');
+            } else if (cityLower.includes('los angeles') || cityLower === 'la') {
+                bgClass = 'los-angeles-' + (isNight ? 'night' : 'day');
+            }
+            
+            // Add the new background class with animation
+            cityBackground.classList.add(bgClass);
+            
+            // Update city landmark
+            updateCityLandmark(cityLower, isNight);
+        }
+        
+        // Update city landmark badge
+        function updateCityLandmark(cityName, isNight) {
+            let landmark = 'City View';
+            
+            // Find matching city in landmarks database
+            for (const [key, value] of Object.entries(cityLandmarks)) {
+                if (cityName.includes(key)) {
+                    landmark = isNight ? value.night : value.day;
+                    break;
+                }
+            }
+            
+            cityLandmark.textContent = landmark;
+            cityBadge.classList.add('animate__animated', 'animate__fadeIn');
+            
+            setTimeout(() => {
+                cityBadge.classList.remove('animate__animated', 'animate__fadeIn');
+            }, 1000);
+        }
+        
+        // Use mock data for demo - FIXED: Proper mock data structure
+        function useMockWeatherData(city) {
+            const conditions = ['Sunny', 'Partly Cloudy', 'Cloudy', 'Light Rain', 'Clear'];
+            const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
+            
+            const mockData = {
+                location: {
+                    name: city,
+                    country: city === 'New York' ? 'USA' : 
+                            city === 'London' ? 'UK' :
+                            city === 'Tokyo' ? 'Japan' : 'Unknown',
+                    localtime: new Date().toISOString()
+                },
+                current: {
+                    temp_f: 72 + Math.floor(Math.random() * 10) - 5,
+                    temp_c: 22 + Math.floor(Math.random() * 5) - 2,
+                    condition: {
+                        text: randomCondition
+                    },
+                    feelslike_f: 74 + Math.floor(Math.random() * 5) - 2,
+                    feelslike_c: 23 + Math.floor(Math.random() * 3) - 1,
+                    humidity: Math.floor(Math.random() * 30) + 50,
+                    wind_mph: Math.floor(Math.random() * 15) + 5,
+                    pressure_mb: 1010 + Math.floor(Math.random() * 10) - 5,
+                    wind_kph: (Math.floor(Math.random() * 15) + 5) * 1.60934 // Add kph for conversion
+                }
+            };
+            
+            currentWeatherData = mockData; // Store mock data properly
+            updateWeatherUI(mockData);
+            updateCityBackground(city, isNightMode);
+            updateForecastWithMockData();
+        }
+        
+        // Update weather UI - FIXED: Proper temperature display
+        function updateWeatherUI(data) {
+            locationElement.textContent = `${data.location.name}, ${data.location.country}`;
+            
+            // Update temperature based on current unit
+            updateTemperatureDisplay();
+            
+            const condition = data.current.condition.text;
+            weatherConditionElement.textContent = condition;
+            updateWeatherIcon(condition);
+            
+            // Update feels like temperature
+            updateFeelsLikeDisplay();
+            
+            humidityElement.textContent = `${data.current.humidity}%`;
+            
+            // Update wind speed based on unit
+            const windSpeed = isCelsius 
+                ? Math.round(data.current.wind_kph || (data.current.wind_mph * 1.60934)) 
+                : Math.round(data.current.wind_mph);
+            windSpeedElement.innerHTML = `${windSpeed} <span class="text-lg font-normal text-day/70">${isCelsius ? 'kph' : 'mph'}</span>`;
+            
+            const pressure = data.current.pressure_mb || 1013;
+            pressureElement.innerHTML = `${pressure} <span class="text-lg font-normal text-day/70">hPa</span>`;
+            
+            const now = new Date();
+            updateTimeBasedBackground(now.getHours());
+        }
+        
+        // Update temperature display
+        function updateTemperatureDisplay() {
+            if (currentWeatherData) {
+                const temp = isCelsius 
+                    ? Math.round(currentWeatherData.current.temp_c) 
+                    : Math.round(currentWeatherData.current.temp_f);
+                
+                temperatureElement.textContent = temp;
+                tempUnitElement.textContent = isCelsius ? '°C' : '°F';
+            }
+        }
+        
+        // Update feels like display
+        function updateFeelsLikeDisplay() {
+            if (currentWeatherData) {
+                const feelsLike = isCelsius
+                    ? Math.round(currentWeatherData.current.feelslike_c)
+                    : Math.round(currentWeatherData.current.feelslike_f);
+                
+                feelsLikeElement.innerHTML = `${feelsLike}<span class="text-lg">${isCelsius ? '°C' : '°F'}</span>`;
+                feelsLikeTextElement.textContent = `${feelsLike}${isCelsius ? '°C' : '°F'}`;
+            }
+        }
+        
+        // Update weather icon
+        function updateWeatherIcon(condition) {
+            const iconMap = {
+                'Sunny': { icon: 'fa-sun', color: 'text-yellow-300' },
+                'Clear': { icon: 'fa-sun', color: 'text-yellow-200' },
+                'Partly cloudy': { icon: 'fa-cloud-sun', color: 'text-white' },
+                'Cloudy': { icon: 'fa-cloud', color: 'text-gray-200' },
+                'Overcast': { icon: 'fa-cloud', color: 'text-gray-300' },
+                'Mist': { icon: 'fa-smog', color: 'text-gray-100' },
+                'Fog': { icon: 'fa-smog', color: 'text-gray-100' },
+                'Light rain': { icon: 'fa-cloud-rain', color: 'text-blue-200' },
+                'Moderate rain': { icon: 'fa-cloud-rain', color: 'text-blue-300' },
+                'Heavy rain': { icon: 'fa-cloud-showers-heavy', color: 'text-blue-400' },
+                'Light snow': { icon: 'fa-snowflake', color: 'text-blue-100' },
+                'Moderate snow': { icon: 'fa-snowflake', color: 'text-blue-200' },
+                'Heavy snow': { icon: 'fa-snowflake', color: 'text-blue-200' },
+                'Thunderstorm': { icon: 'fa-bolt', color: 'text-yellow-200' }
+            };
+            
+            const weatherData = iconMap[condition] || { icon: 'fa-cloud-sun', color: 'text-white' };
+            
+            weatherIconElement.className = `fas ${weatherData.icon} text-8xl ${weatherData.color} animate-gentle`;
+        }
+        
+        // Fetch forecast data
+        async function fetchForecastData(city) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/forecast.json?key=${API_KEY}&q=${encodeURIComponent(city)}&days=7&aqi=no`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch forecast');
+                }
+                
+                const data = await response.json();
+                currentForecastData = data;
+                updateForecastUI(data);
+                
+            } catch (error) {
+                console.error('Error fetching forecast data:', error);
+                updateForecastWithMockData();
+            }
+        }
+        
+        // Update forecast UI
+        function updateForecastUI(data) {
+            updateHourlyForecast(data.forecast.forecastday[0].hour);
+            updateDailyForecast(data.forecast.forecastday);
+        }
+        
+        // Update hourly forecast - FIXED: Temperature unit conversion
+        function updateHourlyForecast(hourlyData) {
+            hourlyForecastElement.innerHTML = '';
+            
+            const now = new Date();
+            const currentHour = now.getHours();
+            
+            for (let i = 0; i < 12; i++) {
+                const hourIndex = (currentHour + i) % 24;
+                const hourData = hourlyData[hourIndex] || hourlyData[0];
+                
+                const hourItem = document.createElement('div');
+                hourItem.className = 'flex-shrink-0 glass-card rounded-xl p-5 text-center min-w-24 backdrop-blur-sm transition-all duration-300 hover:transform hover:-translate-y-1';
+                
+                const hour = hourIndex % 12 || 12;
+                const period = hourIndex >= 12 ? 'PM' : 'AM';
+                const timeString = i === 0 ? 'Now' : `${hour} ${period}`;
+                
+                let iconClass = 'fa-cloud-sun';
+                let iconColor = 'text-white';
+                const condition = hourData.condition?.text || 'Partly Cloudy';
+                
+                if (condition.includes('Sunny') || condition.includes('Clear')) {
+                    iconClass = hourIndex >= 18 || hourIndex < 6 ? 'fa-moon' : 'fa-sun';
+                    iconColor = hourIndex >= 18 || hourIndex < 6 ? 'text-gray-200' : 'text-yellow-300';
+                } else if (condition.includes('Partly cloudy')) {
+                    iconClass = 'fa-cloud-sun';
+                } else if (condition.includes('Cloudy')) {
+                    iconClass = 'fa-cloud';
+                    iconColor = 'text-gray-300';
+                } else if (condition.includes('Rain')) {
+                    iconClass = 'fa-cloud-rain';
+                    iconColor = 'text-blue-300';
+                } else if (condition.includes('Snow')) {
+                    iconClass = 'fa-snowflake';
+                    iconColor = 'text-blue-200';
+                }
+                
+                const temp = isCelsius 
+                    ? Math.round(hourData.temp_c || 20) 
+                    : Math.round(hourData.temp_f || 68);
+                
+                hourItem.innerHTML = `
+                    <p class="font-normal text-day mb-2 text-sm">${timeString}</p>
+                    <div class="flex justify-center mb-3">
+                        <i class="fas ${iconClass} text-2xl ${iconColor}"></i>
+                    </div>
+                    <p class="font-light text-day text-xl">${temp}°</p>
+                `;
+                
+                hourlyForecastElement.appendChild(hourItem);
+            }
+        }
+        
+        // Update daily forecast - FIXED: Temperature unit conversion
+        function updateDailyForecast(dailyData) {
+            dailyForecastElement.innerHTML = '';
+            
+            dailyData.forEach((dayData, index) => {
+                const date = new Date(dayData.date);
+                const dayName = index === 0 ? 'Today' : date.toLocaleDateString('en-US', { weekday: 'short' });
+                
+                let iconClass = 'fa-cloud-sun';
+                let iconColor = 'text-white';
+                const condition = dayData.day.condition.text;
+                
+                if (condition.includes('Sunny') || condition.includes('Clear')) {
+                    iconClass = 'fa-sun';
+                    iconColor = 'text-yellow-300';
+                } else if (condition.includes('Partly cloudy')) {
+                    iconClass = 'fa-cloud-sun';
+                } else if (condition.includes('Cloudy')) {
+                    iconClass = 'fa-cloud';
+                    iconColor = 'text-gray-300';
+                } else if (condition.includes('Rain')) {
+                    iconClass = 'fa-cloud-rain';
+                    iconColor = 'text-blue-300';
+                }
+                
+                const highTemp = isCelsius 
+                    ? Math.round(dayData.day.maxtemp_c) 
+                    : Math.round(dayData.day.maxtemp_f);
+                const lowTemp = isCelsius 
+                    ? Math.round(dayData.day.mintemp_c) 
+                    : Math.round(dayData.day.mintemp_f);
+                
+                const dayItem = document.createElement('div');
+                dayItem.className = 'flex items-center justify-between py-4 border-b border-white/10 last:border-b-0 transition-colors duration-300 hover:bg-white/10 rounded-lg px-2';
+                
+                dayItem.innerHTML = `
+                    <div class="font-normal text-day w-16">${dayName}</div>
+                    <div class="flex items-center flex-grow px-4">
+                        <i class="fas ${iconClass} text-xl ${iconColor} mr-4"></i>
+                        <span class="text-day/80 text-sm flex-grow">${condition}</span>
+                    </div>
+                    <div class="flex space-x-5">
+                        <div class="text-right">
+                            <div class="font-light text-day text-lg">${highTemp}°</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-day/60">${lowTemp}°</div>
+                        </div>
+                    </div>
+                `;
+                
+                dailyForecastElement.appendChild(dayItem);
+            });
+        }
+        
+        // Update forecast with mock data - FIXED: Proper mock data structure
+        function updateForecastWithMockData() {
+            const mockHourlyData = [];
+            const now = new Date();
+            const currentHour = now.getHours();
+            
+            for (let i = 0; i < 12; i++) {
+                const hour = (currentHour + i) % 24;
+                const tempC = Math.round(20 + Math.random() * 10 - 5);
+                const tempF = Math.round((tempC * 9/5) + 32);
+                
+                const conditions = ['Sunny', 'Partly Cloudy', 'Cloudy', 'Light Rain'];
+                const condition = conditions[Math.floor(Math.random() * conditions.length)];
+                
+                mockHourlyData.push({
+                    time: `${hour}:00`,
+                    temp_c: tempC,
+                    temp_f: tempF,
+                    condition: { text: condition }
+                });
+            }
+            
+            updateHourlyForecast(mockHourlyData);
+            
+            const mockDailyData = [];
+            const conditions = ['Sunny', 'Partly Cloudy', 'Cloudy', 'Light Rain', 'Sunny', 'Cloudy', 'Clear'];
+            
+            for (let i = 0; i < 7; i++) {
+                const highTempC = Math.round(22 + Math.random() * 8 - 4);
+                const lowTempC = highTempC - 5;
+                const highTempF = Math.round((highTempC * 9/5) + 32);
+                const lowTempF = Math.round((lowTempC * 9/5) + 32);
+                
+                mockDailyData.push({
+                    date: new Date(Date.now() + i * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    day: {
+                        maxtemp_c: highTempC,
+                        maxtemp_f: highTempF,
+                        mintemp_c: lowTempC,
+                        mintemp_f: lowTempF,
+                        condition: { text: conditions[i] }
+                    }
+                });
+            }
+            
+            // Create mock forecast data structure
+            currentForecastData = {
+                forecast: {
+                    forecastday: mockDailyData.map((day, index) => ({
+                        date: day.date,
+                        hour: index === 0 ? mockHourlyData : [],
+                        day: day.day
+                    }))
+                }
+            };
+            
+            updateDailyForecast(mockDailyData);
+        }
+        
+        // Toggle between Celsius and Fahrenheit - FIXED: Proper unit toggle
+        function toggleTemperatureUnit() {
+            isCelsius = !isCelsius;
+            
+            // Update all temperature displays
+            updateTemperatureDisplay();
+            updateFeelsLikeDisplay();
+            
+            // Update wind speed unit
+            if (currentWeatherData) {
+                const windSpeed = isCelsius 
+                    ? Math.round(currentWeatherData.current.wind_kph || (currentWeatherData.current.wind_mph * 1.60934)) 
+                    : Math.round(currentWeatherData.current.wind_mph);
+                windSpeedElement.innerHTML = `${windSpeed} <span class="text-lg font-normal text-day/70">${isCelsius ? 'kph' : 'mph'}</span>`;
+            }
+            
+            // Update forecasts if we have the data
+            if (currentForecastData) {
+                updateHourlyForecast(currentForecastData.forecast.forecastday[0].hour);
+                updateDailyForecast(currentForecastData.forecast.forecastday);
+            }
+            
+            // Show notification
+            showTempChangeNotification();
+        }
+        
+        // Show temperature change notification
+        function showTempChangeNotification() {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-5 right-5 glass-card px-4 py-3 rounded-lg z-50 animate__animated animate__fadeInDown';
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-thermometer-half mr-2 text-blue-300"></i>
+                    <span class="text-day">Changed to ${isCelsius ? 'Celsius (°C)' : 'Fahrenheit (°F)'}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 2 seconds
+            setTimeout(() => {
+                notification.classList.add('animate__animated', 'animate__fadeOutUp');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 2000);
+        }
+        
+        // Show error message
+        function showError(message) {
+            errorMessage.querySelector('#errorText').textContent = message;
+            errorMessage.classList.remove('hidden');
+            
+            setTimeout(() => {
+                errorMessage.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
